@@ -27,6 +27,10 @@ public class Parser {
       case MAIN:
         parseFunctionDeclaration();
         break;
+      case IDENTIFIER:
+        back();
+        parseAssignment();
+        break;
       default:
         break;
     }
@@ -119,6 +123,53 @@ public class Parser {
       }
     } else if (match(enums.Token.RETURN)) parseReturnStatement();
     else if (check(enums.Token.PRINT)) parsePrintStatement();
+    else if (match(enums.Token.FOR)) {
+      consume(enums.Token.IDENTIFIER, "Expected a variable");
+      consume(enums.Token.IN, "Expected keyword 'in'");
+      consume(enums.Token.LEFT_PAREN, "Expected '('");
+      parseLoopSignature();
+      consume(enums.Token.LEFT_BRACE, "Expected '{");
+      parseBlock(new Token(null, null, 0));
+    }
+  }
+
+  private void parseLoopSignature() {
+    // (initialize, halt_condition, incrementor) || (,,)
+    if (check(enums.Token.COMMA)) {
+      advance();
+      consume(enums.Token.COMMA, "Expected ','");
+      consume(enums.Token.RIGHT_PAREN, "Expected ')'");
+      return;
+    } else {
+      if (check(enums.Token.NUMBER) || check(enums.Token.IDENTIFIER)) {
+        advance();
+        consume(enums.Token.COMMA, "Expected ','");
+        if (check(enums.Token.NUMBER) || check(enums.Token.IDENTIFIER)) {
+          advance();
+          consume(enums.Token.COMMA, "Expected ','");
+          if (check(enums.Token.NUMBER) || check(enums.Token.IDENTIFIER)) {
+            advance();
+            consume(enums.Token.RIGHT_PAREN, "Expected ')'");
+            return;
+          } else Toast.showToast(
+            "Expected a variable or number",
+            Phase.COMPILATION,
+            peek().getLineNumber(),
+            1
+          );
+        } else Toast.showToast(
+          "Expected a variable or number",
+          Phase.COMPILATION,
+          peek().getLineNumber(),
+          1
+        );
+      } else Toast.showToast(
+        "Expected a variable or number",
+        Phase.COMPILATION,
+        peek().getLineNumber(),
+        1
+      );
+    }
   }
 
   private void parsePrintStatement() {
@@ -140,11 +191,9 @@ public class Parser {
   }
 
   private void parseAssignment() {
-    consume(enums.Token.IDENTIFIER, "Expected variable name");
+    consume(enums.Token.IDENTIFIER, "Expected a variable name");
     consume(enums.Token.ASSIGN, "Expected '='");
-
     parseExpression();
-
     consume(enums.Token.SEMICOLON, "Expected ';'");
   }
 
@@ -301,6 +350,10 @@ public class Parser {
   private Token next() {
     if ((current + 1) < offset) return tokens.get(current + 1);
     return null;
+  }
+
+  private void back() {
+    current--;
   }
 
   private boolean isEndOfFile() {

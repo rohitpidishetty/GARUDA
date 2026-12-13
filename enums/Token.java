@@ -63,6 +63,7 @@ public enum Token {
   VOID,
   INT,
   STR,
+  IN,
 
   // Data-type
   RETURN_TYPE,

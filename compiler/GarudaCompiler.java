@@ -364,6 +364,9 @@ public class GarudaCompiler implements Compiler {
       case "int":
         type = enums.Token.INT;
         break;
+      case "in":
+        type = enums.Token.IN;
+        break;
       case "str":
         type = enums.Token.STR;
         break;
